@@ -1,0 +1,65 @@
+{
+  "tieu_de": "Căn hộ 2PN · mô hình ánh sáng",
+  "phu_de": "9,61 × 10,12 m · bố trí đèn theo bản V12",
+  "mo_ta_trang": "Mô hình 3D tương tác của một căn hộ hai phòng ngủ, xem toàn cảnh hoặc đi bộ bên trong từng phòng, chuyển ngày đêm, bật tắt và chỉnh độ sáng từng đèn.",
+  "bien": [-0.05, -0.05, 9.67, 10.2],
+  "tam": [4.8, 5.07],
+  "_vung": "Mỗi vùng là 1 hình chữ nhật [xmin, ymin, xmax, ymax] toạ độ Blender (m). Vùng 0 = khu chung (mọi chỗ không thuộc vùng nào). Đèn chỉ chiếu sáng trong vùng của nó để không xuyên tường.",
+  "vung": [
+    [1, [0.12, 0.15, 3.28, 5.85], "ngủ chính"],
+    [2, [6.69, 1.44, 9.48, 6.52], "ngủ 2"],
+    [3, [0.12, 5.93, 3.28, 7.60], "WC chính"],
+    [4, [7.77, 6.63, 9.48, 9.50], "WC 2"],
+    [5, [3.46, 0.12, 7.24, 1.32], "lô-gia"],
+    [6, [0.12, 7.68, 1.66, 10.02], "sân phơi"]
+  ],
+  "phong": [
+    {"id": "khach", "ten": "Phòng khách", "c": [4.7, 3.2]},
+    {"id": "bep", "ten": "Bếp & phòng ăn", "c": [3.4, 8.3]},
+    {"id": "sanh", "ten": "Sảnh & hành lang", "c": [5.9, 7.6]},
+    {"id": "ngu1", "ten": "Phòng ngủ chính", "c": [1.7, 2.9]},
+    {"id": "ngu2", "ten": "Phòng ngủ 2", "c": [8.1, 3.9]},
+    {"id": "wc1", "ten": "WC chính", "c": [1.7, 6.7]},
+    {"id": "wc2", "ten": "WC 2", "c": [8.6, 8.1]},
+    {"id": "sanphoi", "ten": "Sân phơi", "c": [0.9, 8.9]},
+    {"id": "logia", "ten": "Lô-gia", "c": [5.3, 0.7]}
+  ],
+  "_phong_theo_ten": "Gán đèn vào phòng: biểu thức chính quy trên tên object đèn (hoặc tên bộ đèn cha), luật đầu tiên khớp sẽ thắng.",
+  "phong_theo_ten": [
+    ["^(W1|W2|W5)_", "wc1"], ["^W\\d", "wc2"],
+    ["^H1", "khach"], ["^(H2|Den_ngu_chinh)", "ngu1"], ["^(H3|Den_ngu_2)", "ngu2"], ["^LED_gam", "bep"],
+    ["^E", "sanh"], ["^[KP]", "bep"], ["^L", "khach"], ["^M", "ngu1"], ["^N", "ngu2"], ["^U", "sanphoi"], ["^[BO]\\d", "logia"]
+  ],
+  "phong_mac_dinh": "khach",
+  "nhom_den": {
+    "Den_downlight_4000K": "Downlight 4000K",
+    "Den_spot_3000K": "Spot 3000K",
+    "LED_hat_tran_3000K": "LED hắt & gầm tủ",
+    "Den_trang_tri_2700K": "Đèn trang trí 2700K",
+    "Den_lo_gia_3000K": "Lô-gia 3000K"
+  },
+  "mo_ta_den": {
+    "^H\\d": "LED hắt trần 3000K", "^LED_gam": "LED gầm tủ bếp 3000K", "^Den_ngu": "Đèn bàn đầu giường 2700K",
+    "^L1_": "Spot rọi tranh 3000K", "^L2_": "Spot bàn trà 3000K", "^(M2|N3)_": "Spot cuối giường 3000K",
+    "^(W1|W3)_": "Spot lavabo 3000K", "^P1_": "Đèn thả bàn ăn 2700K", "^B1_": "Đèn tường lô-gia 3000K",
+    "^O1_": "Đèn ốp trần lô-gia 3000K", "^(U1|W2|W4)_": "Downlight chống ẩm 4000K", ".": "Downlight âm trần 4000K"
+  },
+  "nhan_den": {"^LED_gam": "LED bếp", "^Den_ngu_(chinh|2)_(\\d)": "Đèn bàn $2"},
+  "_kich_ban": "Mức sáng 0–1. 'phong': bật cả phòng; 'ma': mức theo mã đèn; 'tien_to': mức theo đầu nhãn; 'con_lai': mức cho đèn còn lại.",
+  "kich_ban": [
+    {"ten": "Đầy đủ", "con_lai": 1},
+    {"ten": "Tiếp khách", "phong": ["khach", "bep", "sanh", "logia"], "con_lai": 0},
+    {"ten": "Ăn tối", "ma": {"P1": 1, "LED bếp": 0.7, "K1": 0.5, "K2": 0.5, "H1a": 0.5, "H1b": 0.5, "L1": 0.7}, "con_lai": 0},
+    {"ten": "Xem phim", "ma": {"H1a": 0.3, "H1b": 0.3, "L1": 0.35}, "con_lai": 0},
+    {"ten": "Đêm khuya", "ma": {"E1": 0.15, "E2": 0.15, "E3": 0.15, "H2": 0.25, "H3": 0.25}, "tien_to": {"Đèn bàn": 0.5}, "con_lai": 0},
+    {"ten": "Tắt hết", "con_lai": 0}
+  ],
+  "goc_nhin": [
+    {"ten": "Toàn căn", "cam": "Cam_Tong_the", "kieu": "toan_canh"},
+    {"ten": "Phòng khách", "cam": "Cam_Phong_khach"},
+    {"ten": "Bếp & ăn", "cam": "Cam_Bep_An"},
+    {"ten": "Ngủ chính", "cam": "Cam_Ngu_chinh"},
+    {"ten": "Ngủ 2", "cam": "Cam_Ngu_2"},
+    {"ten": "Mặt bằng", "kieu": "mat_bang"}
+  ]
+}

@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Căn hộ 2PN 3D có ánh sáng</title>
+<meta name="claude:search" content="Mô hình 3D tương tác của căn hộ, xem được toàn cảnh từ trên cao hoặc đi bộ bên trong từng phòng. Người xem chuyển ngày và đêm, bật tắt và chỉnh độ sáng từng đèn, từng phòng, chọn kịch bản chiếu sáng, mở cửa. Giao diện tối, mô hình chiếm toàn màn hình như một sa bàn kiến trúc.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#14110f;--panel:rgba(26,22,19,.86);--line:rgba(255,240,220,.12);--ink:#f4ede3;--mute:#b5aa9b;--acc:#ffc98a;--acc2:#8fd3c7}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Be Vietnam Pro",system-ui,sans-serif;overflow:hidden}
+#stage{position:fixed;inset:0}
+#stage canvas{display:block;touch-action:none}
+#labels{position:fixed;inset:0;pointer-events:none}
+button{font:inherit;color:inherit}
+.bar{position:fixed;display:flex;gap:8px;align-items:center;z-index:5}
+#top::before{content:"";position:fixed;left:0;right:0;top:0;height:110px;background:linear-gradient(#000a,#0000);z-index:-1;pointer-events:none}
+#top{top:12px;left:12px;right:12px;justify-content:space-between;flex-wrap:wrap;pointer-events:none}
+#top>*{pointer-events:auto}
+h1{margin:0;font-size:clamp(18px,2.4vw,26px);line-height:1.1;font-weight:700;text-shadow:0 1px 8px #000a}
+h1 small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
+.seg{display:inline-flex;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px;backdrop-filter:blur(10px)}
+.seg button{white-space:nowrap;border:0;background:none;padding:0 14px;min-height:38px;border-radius:999px;cursor:pointer;color:var(--mute);font-weight:500}
+.seg button.on{background:var(--ink);color:#1a1512}
+.seg button:focus-visible,.chip:focus-visible,.sw:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+#views{bottom:12px;left:calc((100vw - 352px)/2);transform:translateX(-50%);max-width:calc(100vw - 376px);overflow-x:auto;scrollbar-width:none}
+#panel{position:fixed;z-index:6;top:70px;right:12px;bottom:12px;width:340px;background:var(--panel);border:1px solid var(--line);border-radius:16px;backdrop-filter:blur(12px);display:flex;flex-direction:column}
+#panel header{display:flex;align-items:center;justify-content:space-between;padding:12px 14px 8px}
+#panel h2{margin:0;font-size:17px}
+#panel .body{overflow-y:auto;padding:0 14px 14px}
+.lbl{font-size:13px;color:var(--mute);margin:14px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:rgba(255,255,255,.04);border-radius:999px;padding:0 12px;min-height:34px;cursor:pointer;font-size:13.5px}
+.chip:hover{border-color:var(--mute)}
+.chip.on{background:rgba(255,201,138,.18);border-color:var(--acc);color:#fff}
+.chip i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;vertical-align:1px;background:#555}
+.chip.on i{background:var(--k,#ffc98a);box-shadow:0 0 8px var(--k,#ffc98a)}
+.room{border-top:1px solid var(--line);padding:10px 0}
+.room .hd{display:flex;align-items:center;gap:10px}
+.room .nm{flex:1;font-weight:600;cursor:pointer;background:none;border:0;text-align:left;padding:6px 0}
+.room .nm span{font-weight:400;color:var(--mute);font-size:13px;margin-left:6px}
+.room .ls{display:none;margin-top:6px}
+.room.open .ls{display:flex}
+.sw{width:46px;height:28px;border-radius:999px;border:0;background:#4a423b;position:relative;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#d9cfc2;transition:.2s}
+.sw.on{background:var(--acc)}.sw.on::after{left:21px;background:#fff}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.row{display:flex;align-items:center;gap:10px}
+.row label{flex:none;font-size:13px;color:var(--mute);width:92px}
+.opts{display:grid;gap:4px}
+#tip{position:fixed;z-index:7;pointer-events:none;background:#000c;color:#fff;font-size:13px;padding:5px 9px;border-radius:8px;display:none;white-space:nowrap}
+#hint{position:fixed;left:12px;bottom:64px;z-index:5;font-size:13px;color:var(--mute);text-shadow:0 1px 4px #000;max-width:min(420px,calc(100vw - 380px))}
+#togglePanel{display:none}
+.lab{font:600 12px "Be Vietnam Pro",sans-serif;color:#fff;background:#000a;padding:2px 6px;border-radius:6px;border:1px solid #fff3;white-space:nowrap}
+.lab.off{opacity:.45}
+.rlab{pointer-events:auto;cursor:pointer;font:600 13px "Be Vietnam Pro",sans-serif;color:#1a1512;background:#f4ede3e6;padding:4px 10px;border-radius:999px;white-space:nowrap;box-shadow:0 2px 10px #0006}
+.rlab:hover{background:#fff}
+#loading{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--bg);transition:opacity .6s}
+#loading div{width:min(320px,80vw);text-align:center}
+#loading .tr{height:4px;background:#2c2520;border-radius:4px;margin-top:14px;overflow:hidden}
+#loading .tr b{display:block;height:100%;width:0;background:var(--acc);transition:width .2s}
+#pad{position:fixed;z-index:5;right:12px;bottom:64px;display:none;grid-template-columns:repeat(3,48px);gap:4px}
+#pad button{height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:18px;touch-action:none}
+@media (max-width:760px){
+  #panel{top:auto;left:0;right:0;bottom:0;width:auto;border-radius:16px 16px 0 0;max-height:62vh;transform:translateY(calc(100% - 54px));transition:transform .3s}
+  #panel.up{transform:none}
+  #togglePanel{display:inline-flex}
+  #views{bottom:66px;left:50%;max-width:calc(100vw - 24px)}
+  #hint{display:none}
+  #pad{bottom:120px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="loading"><div><b>Đang tải mô hình căn hộ…</b><div class="tr"><b id="prog"></b></div><small id="progt" style="color:var(--mute)"></small></div></div>
+<div id="stage"></div>
+<div id="labels"></div>
+
+<div class="bar" id="top">
+  <h1 id="tieude">Căn hộ 3D<small id="phude"></small></h1>
+  <div style="display:flex;gap:8px;flex-wrap:wrap">
+    <div class="seg" id="segTime"><button data-v="day">Ngày</button><button data-v="night" class="on">Đêm</button></div>
+    <div class="seg" id="segMode"><button data-v="orbit" class="on">Toàn cảnh</button><button data-v="walk">Đi bộ</button></div>
+  </div>
+</div>
+
+<div class="bar seg" id="views"></div>
+
+<aside id="panel">
+  <header><h2>Đèn</h2><button class="chip" id="togglePanel">Mở bảng đèn</button></header>
+  <div class="body">
+    <div class="lbl">Kịch bản chiếu sáng</div>
+    <div class="chips" id="presets"></div>
+    <div class="lbl">Theo loại đèn</div>
+    <div class="chips" id="groups"></div>
+    <div class="lbl">Theo phòng (bấm tên phòng để xem từng đèn)</div>
+    <div id="rooms"></div>
+    <div class="lbl">Hiển thị</div>
+    <div class="opts">
+      <div class="row"><label for="exp">Phơi sáng</label><input id="exp" type="range" min="-2" max="2" step="0.05" value="0"></div>
+      <div class="row"><label for="bloom">Hào quang</label><input id="bloom" type="range" min="0" max="1" step="0.05" value="0.25"></div>
+      <div class="chips" style="margin-top:6px">
+        <button class="chip" id="optCodes"><i></i>Hiện mã đèn</button>
+        <button class="chip on" id="optAO"><i></i>Bóng mềm (AO)</button>
+        <button class="chip" id="optCeil"><i></i>Hiện trần</button>
+      </div>
+    </div>
+  </div>
+</aside>
+
+<div id="hint"></div>
+<div id="pad"><span></span><button data-k="f">▲</button><span></span><button data-k="l">◀</button><button data-k="b">▼</button><button data-k="r">▶</button></div>
+<div id="tip"></div>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="app.js"></script>
+</body>
+</html>
